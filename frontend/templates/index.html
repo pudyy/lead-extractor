@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GLEADS - Extrator de Leads</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🔧 Forçando correção dos botões...');
+    
+    // Função para trocar abas
+    function switchTab(tabName) {
+        console.log('Trocando para aba:', tabName);
+        
+        // Remover active de todos
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        
+        // Ativar o clicado
+        const activeButton = document.querySelector(`[data-tab="${tabName}"]`);
+        const activeContent = document.getElementById(`${tabName}-tab`);
+        
+        if (activeButton && activeContent) {
+            activeButton.classList.add('active');
+            activeContent.classList.add('active');
+            console.log('✅ Aba ativada:', tabName);
+        } else {
+            console.log('❌ Não encontrou elementos para:', tabName);
+        }
+    }
+    
+    // Adicionar evento de clique para todos os botões
+    document.querySelectorAll('.tab-btn').forEach((button, index) => {
+        console.log(`Adicionando evento ao botão ${index}:`, button.dataset.tab);
+        
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const tabName = this.dataset.tab;
+            console.log('👆 Clique detectado:', tabName);
+            switchTab(tabName);
+        });
+        
+        // Backup: também adicionar onclick direto
+        button.onclick = function() {
+            const tabName = this.dataset.tab;
+            console.log('👆 Onclick detectado:', tabName);
+            switchTab(tabName);
+        };
+    });
+    
+    console.log('✅ Event listeners adicionados');
+});
+</script>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-search-dollar"></i>
+                <h1>GLEADS</h1>
+            </div>
+            <nav class="nav">
+                <a href="/" class="nav-link active">Home</a>
+                <a href="/dashboard" class="nav-link">Dashboard</a>
+                <a href="#" class="nav-link">Ajuda</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h2 class="hero-title">Extraia Leads Qualificados em Segundos</h2>
+                <p class="hero-subtitle">
+                    Encontre emails, telefones e dados de contato diretamente do Google, 
+                    LinkedIn ou qualquer texto. Automatize sua prospecção!
+                </p>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <div class="stat-number" id="totalLeads">0</div>
+                        <div class="stat-label">Leads Extraídos</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number" id="totalSearches">0</div>
+                        <div class="stat-label">Buscas Realizadas</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">99.2%</div>
+                        <div class="stat-label">Precisão</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Search Section -->
+    <section class="search-section">
+        <div class="container">
+            <div class="search-tabs">
+                <button class="tab-btn active" data-tab="google">
+                    <i class="fab fa-google"></i> Google Search
+                </button>
+                <button class="tab-btn" data-tab="linkedin">
+                    <i class="fab fa-linkedin"></i> LinkedIn
+                </button>
+                <button class="tab-btn" data-tab="text">
+                    <i class="fas fa-file-text"></i> Extrair Texto
+                </button>
+                <button class="tab-btn" data-tab="casa-dos-dados">
+                    <i class="fas fa-building"></i> Casa dos Dados
+                </button>
+            </div>
+
+            
+
+            <!-- Google Search Tab -->
+            <div class="tab-content active" id="google-tab">
+                <div class="search-box">
+                    <h3><i class="fas fa-search"></i> Buscar no Google</h3>
+                    <p>Digite palavras-chave para encontrar leads (ex: "dentista em São Paulo")</p>
+                    <form id="googleSearchForm">
+                        <div class="input-group">
+                            <input type="text" id="googleQuery" placeholder="Ex: restaurante em Rio de Janeiro" required>
+                            <input type="number" id="googleMaxResults" placeholder="50" min="1" max="100" value="10">
+                            <button type="submit">
+                                <i class="fas fa-search"></i> Buscar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- LinkedIn Search Tab -->
+            <div class="tab-content" id="linkedin-tab">
+                <div class="search-box">
+                    <h3><i class="fab fa-linkedin"></i> Buscar no LinkedIn</h3>
+                    <p>Encontre profissionais e empresas no LinkedIn</p>
+                    <form id="linkedinSearchForm">
+                        <div class="input-group">
+                            <input type="text" id="linkedinQuery" placeholder="Ex: CEO startup São Paulo" required>
+                            <input type="number" id="linkedinMaxResults" placeholder="20" min="1" max="50" value="10">
+                            <button type="submit">
+                                <i class="fab fa-linkedin"></i> Buscar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Text Extraction Tab -->
+            <div class="tab-content" id="text-tab">
+                <div class="search-box">
+                    <h3><i class="fas fa-file-text"></i> Extrair de Texto</h3>
+                    <p>Cole qualquer texto e extraia emails e telefones automaticamente</p>
+                    <form id="textExtractionForm">
+                        <textarea id="textInput" placeholder="Cole seu texto aqui... emails e telefones serão extraídos automaticamente!" rows="6"></textarea>
+                        <button type="submit">
+                            <i class="fas fa-magic"></i> Extrair Dados
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Loading -->
+    <div class="loading hidden" id="loading">
+        <div class="loading-spinner"></div>
+        <p>Extraindo leads... Aguarde!</p>
+    </div>
+
+    <!-- Results Section -->
+    <section class="results-section hidden" id="resultsSection">
+    
+<!-- Casa dos Dados Tab -->
+<div class="tab-content" id="casa-dos-dados-tab">
+    <div class="search-box">
+        <h3><i class="fas fa-building"></i> Casa dos Dados - Pesquisa Avançada</h3>
+        <p>Buscar empresas com dados da Receita Federal usando filtros avançados</p>
+        
+        <form id="casaDosDadosAdvancedForm">
+            <!-- Busca principal -->
+            <div class="input-group" style="margin-bottom: 1rem;">
+                <input type="text" id="casaDosDadosQuery" placeholder="Razão social, CNPJ ou nome fantasia" required>
+                <input type="number" id="casaDosDadosMaxResults" placeholder="20" min="1" max="50" value="10">
+            </div>
+            
+            <!-- Filtros avançados -->
+            <div class="advanced-filters" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                <select id="casaDosDadosEstado">
+                    <option value="">Todos os Estados</option>
+                    <option value="SP">São Paulo</option>
+                    <option value="RJ">Rio de Janeiro</option>
+                    <option value="MG">Minas Gerais</option>
+                    <option value="RS">Rio Grande do Sul</option>
+                    <option value="PR">Paraná</option>
+                    <option value="SC">Santa Catarina</option>
+                </select>
+                
+                <input type="text" id="casaDosDadosCidade" placeholder="Cidade">
+                
+                <input type="text" id="casaDosDadosCnae" placeholder="CNAE (código ou descrição)">
+                
+                <select id="casaDosDadosSituacao">
+                    <option value="ATIVA">Ativa</option>
+                    <option value="BAIXADA">Baixada</option>
+                    <option value="SUSPENSA">Suspensa</option>
+                    <option value="">Todas</option>
+                </select>
+                
+                <select id="casaDosDadosPorte">
+                    <option value="">Todos os Portes</option>
+                    <option value="MEI">MEI</option>
+                    <option value="ME">Microempresa</option>
+                    <option value="EPP">Empresa Pequeno Porte</option>
+                    <option value="GRANDE">Grande Porte</option>
+                </select>
+            </div>
+            
+            <button type="submit" style="width: 100%;">
+                <i class="fas fa-search"></i> Buscar com Filtros Avançados
+            </button>
+        </form>
+    </div>
+</div>
